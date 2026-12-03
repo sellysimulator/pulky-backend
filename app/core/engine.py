@@ -46,6 +46,7 @@ from app.core.rng import stream
 from app.core.sampling import halfup
 from app.core.settlement import final_settlement
 from app.core.stats import build_stats, cumulative_profits
+from app.core.stats import profit_leaders as stats_profit_leaders
 from app.core.supply import AbstractSupplier, SupplierDay, allocate, spot_range
 from app.core.transport import draw_failure, transport_losses
 
@@ -963,6 +964,15 @@ class PulkyEngine:
 
     # ------------------------------------------------------------------ views
 
+    def profit_leaders(self) -> list[str] | None:
+        """Who leads on profit so far (spec 8.5), whatever the setting says: the
+        host's view carries it always, a player's only with ``show_profit_leader``.
+        None before day 1 resolves and once the game is over, when the final
+        leaderboard (settlement included) takes its place."""
+        if self._phase == Phase.FINISHED:
+            return None
+        return stats_profit_leaders({a: p.records for a, p in self._players.items()})
+
     def _cumulative_profit(self, alias: str) -> float:
         return round_cents(sum(r.profit for r in self._players[alias].records))
 
@@ -1086,6 +1096,9 @@ class PulkyEngine:
             "market_share": p.records[-1].market_share if p.records else 0.0,
             "cash": p.cash,
             "cumulative_profit": self._cumulative_profit(alias),
+            # Aliases only, never an amount: another player's profit stays private
+            # until the end (spec 8.5, 11.1).
+            "profit_leaders": (self.profit_leaders() if c.show_profit_leader else None),
             "tier_plans": plan_rows(
                 self._tier_terms,
                 today_spot_price=self._supplier_day.spot_price,
@@ -1176,6 +1189,7 @@ class PulkyEngine:
             "awaiting": self.awaiting(),
             "players": players,
             "leaderboard": self.standings()["leaderboard"],
+            "profit_leaders": self.profit_leaders(),
         }
         if full:
             view["public_history"] = [

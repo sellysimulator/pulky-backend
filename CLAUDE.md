@@ -158,6 +158,15 @@ message at startup and every signed-in user is rejected.
   none). `validate_config` takes the host config and returns `host_config`; it skips the
   break-even warning while the failure chance or loss share is hidden. `game_finished`,
   the results and the stored `game_configs.config` carry the full config.
+- **The profit leader** (spec 8.5, 12.4, 12.5, D57): `stats.profit_leaders` names every alias
+  tied for the highest profit so far (resolved days, to the cent, seat order; never
+  `rank_players`, which breaks ties), through `PulkyEngine.profit_leaders` (null before day 1
+  resolves and once the game is over). `player_view` carries it only while
+  `show_profit_leader` is on; `host_view` always. It never goes in `day_closed` or any room
+  broadcast (the host sits in the room; `test_play_redaction.py` bans the key there).
+  `show_profit_leader` is the one `GameConfig` field with a default, and `validate_config`
+  merges a stored dict over `host_default_config()`, so a room saved before the setting still
+  loads, plays as on and can change it. Not in `PLAYER_CONFIG_KEYS`.
 - **Several games at once** (spec 11.3, 13.4): `POST /rooms/batch-create` makes 2-10 rooms with one
   config (`room_service.new_room_config`, the merge and validation of a config save; a bad one is
   the save's 400 and makes nothing), checks `StateService.has_room_for` first and deletes what it

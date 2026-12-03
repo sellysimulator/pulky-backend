@@ -4,7 +4,7 @@ from collections.abc import Mapping, Sequence
 
 from app.core.enums import IncotermTier
 from app.core.money import round_cents
-from app.core.records import DayRecord, FinalSettlement, MarketDay
+from app.core.records import DayRecord, FinalSettlement, MarketDay, alias_number
 from app.core.rng import stream
 
 _EMPTY_SETTLEMENT = FinalSettlement(0, 0.0, 0.0, 0, 0.0, 0.0)
@@ -27,6 +27,25 @@ def rank_players(
         )
 
     return sorted(totals, key=key)
+
+
+def profit_leaders(records: Mapping[str, Sequence[DayRecord]]) -> list[str] | None:
+    """The aliases tied for the highest profit so far, in seat order (spec 8.5).
+
+    Profit so far is the sum of each resolved day's profit (the profit race of
+    ``cumulative_profits``, before any final settlement), compared to the cent.
+    Every player tied for the top is listed, so no draw decides who leads (unlike
+    ``rank_players``); the lead may be the smallest loss. None before day 1 resolves.
+    """
+    totals = {
+        alias: round_cents(sum(r.profit for r in recs))
+        for alias, recs in records.items()
+        if recs
+    }
+    if not totals:
+        return None
+    top = max(totals.values())
+    return sorted((a for a, p in totals.items() if p == top), key=alias_number)
 
 
 def cumulative_profits(recs: Sequence[DayRecord]) -> list[float]:

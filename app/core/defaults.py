@@ -7,6 +7,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "duration_days": 14,
     "starting_cash": 5000.0,
     "random_seed": None,
+    "show_profit_leader": True,
     "demand": {
         "per_player_peak": 25.0,
         "weekday_peak": {"from": "thu", "to": "sat"},

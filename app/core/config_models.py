@@ -192,6 +192,7 @@ FIELD_SPECS: tuple[FieldSpec, ...] = (
     _spec("duration_days", "int", MIN_DAYS, MAX_DAYS),
     _spec("starting_cash", "float", 0, MAX_MONEY),
     _spec("random_seed", "int", 0, 2**53 - 1, nullable=True),
+    _spec("show_profit_leader", "bool"),
     _spec("demand.per_player_peak", "float", 1, MAX_LAMBDA),
     _spec("demand.weekday_peak.from", "weekday"),
     _spec("demand.weekday_peak.to", "weekday"),
@@ -278,6 +279,9 @@ class GameConfig(BaseModel):
     duration_days: int
     starting_cash: float
     random_seed: int | None
+    # Players see who leads on profit so far (spec 8.5). The only field with a
+    # default: a room saved before the setting existed still loads, as on.
+    show_profit_leader: bool = True
     demand: DemandConfig
     reputation: ReputationConfig
     supplier: SupplierConfig
@@ -462,7 +466,9 @@ def validate_config(
     elif isinstance(current, GameConfig):
         base = current.to_dict()
     else:
-        base = copy.deepcopy(current)
+        # A room saved before a setting existed lacks its key: the default fills it,
+        # so the host can still change it and every leaf below can be read.
+        base = _merge(host_default_config(), current)
     merged = _merge(base, patch)
     errors = _unknown_keys(patch, DEFAULT_CONFIG, "")
     failed: set[str] = set()

@@ -101,7 +101,8 @@ Shapes and error details: spec §13.4.
 Clients send `join_waiting` (the host), `join`, `leave`, `config_update`, `start_game`,
 `submit_day`, `preview_decision` (answered as the acknowledgement), `request_state` and
 `end_game_early`. The server answers with the lobby, state and day events of spec §12.2, in
-the order of §12.3 when a day resolves; every room event carries a `seq`, and a refusal is
+the order of §12.3 when a day resolves (each player's `your_state` and the host's `host_state`
+carry `profit_leaders`, who leads on profit so far, aliases only, spec §8.5); every room event carries a `seq`, and a refusal is
 `error {code, message, field?}` or, for the lobby events, `join_error`. Handlers that can fail
 are wrapped in `@guarded`, so an exception never reaches the client as text.
 
