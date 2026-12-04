@@ -63,6 +63,7 @@ SPEC_DEFAULTS: dict[str, Any] = {
     "duration_days": 14,
     "starting_cash": 5000,
     "random_seed": None,
+    "show_profit_leader": True,
     "demand": {
         "per_player_peak": 25,
         "weekday_peak": {"from": "thu", "to": "sat"},
@@ -118,6 +119,7 @@ EXPECTED_SPECS: list[tuple[str, str, Any, Any, bool, bool, str]] = [
     ("duration_days", "int", MIN_DAYS, MAX_DAYS, False, False, "not_shown"),
     ("starting_cash", "float", 0, MAX_MONEY, False, False, "not_shown"),
     ("random_seed", "int", 0, SEED_MAX, False, True, "secret"),
+    ("show_profit_leader", "bool", None, None, False, False, "not_shown"),
     ("demand.per_player_peak", "float", 1, MAX_LAMBDA, False, False, "not_shown"),
     ("demand.weekday_peak.from", "weekday", None, None, False, False, "not_shown"),
     ("demand.weekday_peak.to", "weekday", None, None, False, False, "not_shown"),
@@ -315,6 +317,7 @@ def custom_config() -> GameConfig:
             "duration_days": 20,
             "starting_cash": 1234.5,
             "random_seed": 42,
+            "show_profit_leader": False,
             "demand": {
                 "per_player_peak": 30.5,
                 "weekday_peak": {"from": "mon", "to": "wed"},

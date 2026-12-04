@@ -62,6 +62,7 @@ ROOM_BANNED_KEYS: tuple[str, ...] = (
     "demand_own",
     "backlog",
     "profit",
+    "profit_leaders",
     "cash",
     "ledger",
     "yesterday",

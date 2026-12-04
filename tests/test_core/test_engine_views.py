@@ -106,6 +106,7 @@ PLAYER_KEYS = {
     "market_share",
     "cash",
     "cumulative_profit",
+    "profit_leaders",
     "tier_plans",
     "order_windows",
     "prefill_decision",
@@ -166,6 +167,7 @@ HOST_BASE = {
     "awaiting",
     "players",
     "leaderboard",
+    "profit_leaders",
 }
 HOST_PLAYER_BASE = {
     "display_name",
