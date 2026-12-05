@@ -146,6 +146,12 @@ message at startup and every signed-in user is rejected.
   chart) is built from the day records plus the free initial pipeline, which both callers pass from the
   game config (`initial_pipeline=lead_time_days * initial_pipeline_qty`); both identities of section 8.6
   hold by construction, and `tests/test_core/test_stats_flow.py` property-tests them.
+- **Highlights** (spec 13.8, D58): `build_stats` also returns `highlights`, from
+  `stats.results_highlights` over its per-player stats, and both `game_finished` and the results
+  API carry it at the top level: `{highest_profit, lowest_peak_backlog, lowest_waste_rate}`, each
+  every alias tied for the best figure (profit to the cent, waste rate to 4 decimals, a null rate
+  left out), in seat order, never a draw. Aliases only, no amounts. It is additive and recomputed
+  on read, so stored games have it too.
 - `tests/fixtures/rounding_cases.json` is the money-rounding contract (spec 8.1) and has a
   byte-identical twin in `Pulky_Frontend/src/__tests__/fixtures/`; change both together,
   since no test compares them. `tests/fixtures/config_math_cases.json` is backend-only (spec

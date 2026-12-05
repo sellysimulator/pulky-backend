@@ -574,7 +574,7 @@ def ref_rank(
 
 
 def check_shapes(out: dict) -> None:
-    assert set(out) == {"leaderboard", "players", "market"}
+    assert set(out) == {"leaderboard", "players", "market", "highlights"}
     for row in out["leaderboard"]:
         assert set(row) == LEADERBOARD_KEYS
     for stats in out["players"].values():

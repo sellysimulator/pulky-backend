@@ -44,6 +44,7 @@ RESULTS_KEYS = {
     "finished_at",
     "leaderboard",
     "stats",
+    "highlights",
     "config",
 }
 
@@ -82,6 +83,8 @@ def check_parity(body: dict[str, Any], engine: PulkyEngine) -> None:
     live = norm(engine.results())
     assert body["leaderboard"] == live["leaderboard"]
     assert body["stats"] == live["stats"]
+    assert body["highlights"] == live["highlights"]
+    assert body["highlights"]["highest_profit"]  # not a vacuous comparison
     assert body["days_played"] == live["days_played"]
     assert body["ended_early"] == live["ended_early"]
     assert body["config"] == live["config"]

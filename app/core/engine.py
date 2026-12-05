@@ -1228,6 +1228,7 @@ class PulkyEngine:
             "ended_early": self._ended_early,
             "leaderboard": stats["leaderboard"],
             "stats": {"players": stats["players"], "market": stats["market"]},
+            "highlights": stats["highlights"],
             # The end reveals the full config, hidden defaults included (spec 9.3).
             "config": self._config.to_dict(),
         }

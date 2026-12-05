@@ -48,6 +48,42 @@ def profit_leaders(records: Mapping[str, Sequence[DayRecord]]) -> list[str] | No
     return sorted((a for a, p in totals.items() if p == top), key=alias_number)
 
 
+def _best(values: Mapping[str, float], *, highest: bool) -> list[str]:
+    """Every alias tied for the best value, in seat order; [] when none."""
+    if not values:
+        return []
+    best = max(values.values()) if highest else min(values.values())
+    return sorted((a for a, v in values.items() if v == best), key=alias_number)
+
+
+def results_highlights(players: Mapping[str, Mapping]) -> dict[str, list[str]]:
+    """The summary screen's three highlights (spec 13.8, D58).
+
+    Each is every pulquería tied for the best figure, in seat order, with no
+    draw: unlike ``rank_players``, none of them picks a winner. Highest
+    ``total_profit`` (to the cent), lowest ``peak_backlog``, lowest
+    ``waste_rate`` (to 4 decimals; a null rate, nothing sold or spoiled, takes
+    no part, and the list is empty when every rate is null). Aliases only.
+    """
+    return {
+        "highest_profit": _best(
+            {a: round_cents(p["total_profit"]) for a, p in players.items()},
+            highest=True,
+        ),
+        "lowest_peak_backlog": _best(
+            {a: float(p["peak_backlog"]) for a, p in players.items()}, highest=False
+        ),
+        "lowest_waste_rate": _best(
+            {
+                a: round(p["waste_rate"], 4)
+                for a, p in players.items()
+                if p["waste_rate"] is not None
+            },
+            highest=False,
+        ),
+    }
+
+
 def cumulative_profits(recs: Sequence[DayRecord]) -> list[float]:
     """Profit so far after each day, in cents (spec 8.6 ``series.cumulative_profit``):
     the profit race's points, before the final settlement."""
@@ -278,4 +314,5 @@ def build_stats(
         "leaderboard": leaderboard,
         "players": players,
         "market": _market_stats(market, records),
+        "highlights": results_highlights(players),
     }

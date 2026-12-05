@@ -22,7 +22,7 @@ from app.core.records import (
     PeerBuy,
     PeerSell,
 )
-from app.core.stats import build_stats
+from app.core.stats import build_stats, results_highlights
 
 EXW = IncotermTier.EXW
 NAMES = [
@@ -788,9 +788,19 @@ def test_results_are_available_only_once_the_game_is_finished():
         play(e)
     assert e.phase == Phase.FINISHED
     res = e.results()
-    assert set(res) == {"days_played", "ended_early", "leaderboard", "stats", "config"}
+    assert set(res) == {
+        "days_played",
+        "ended_early",
+        "leaderboard",
+        "stats",
+        "highlights",
+        "config",
+    }
     assert res["config"] == e.config.to_dict()
     assert res["days_played"] == 7 and res["ended_early"] is False
+    # the highlights are the builder's, over the final per-pulquería stats
+    assert res["highlights"] == results_highlights(res["stats"]["players"])
+    assert res["highlights"]["highest_profit"]
     standings = e.standings()
     assert res["leaderboard"] == standings["leaderboard"]
     assert res["stats"] == {
