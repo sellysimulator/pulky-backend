@@ -15,6 +15,8 @@ class ResultsResponse(BaseModel):
     finished_at: str
     leaderboard: list[dict[str, Any]]
     stats: dict[str, Any]
+    # Additive (spec 13.8, D58): the summary screen's highlights, aliases only.
+    highlights: dict[str, list[str]]
     config: dict[str, Any]
 
 
